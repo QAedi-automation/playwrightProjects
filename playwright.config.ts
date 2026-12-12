@@ -13,8 +13,14 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './tests',
+<<<<<<< HEAD
   /* Run tests in files in parallel */
   fullyParallel: true,
+=======
+  testMatch: "test_*.ts",
+  /* Run tests in files in parallel */
+  fullyParallel: false,
+>>>>>>> e911db1 (test(form): add test for card assertion)
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
@@ -34,20 +40,28 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+<<<<<<< HEAD
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+=======
+  
+>>>>>>> e911db1 (test(form): add test for card assertion)
 
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
     },
 
+<<<<<<< HEAD
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
     },
+=======
+    
+>>>>>>> e911db1 (test(form): add test for card assertion)
 
     /* Test against mobile viewports. */
     // {
