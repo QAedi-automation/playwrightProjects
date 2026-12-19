@@ -1,0 +1,249 @@
+# Dynamic Dropdown Challenge — UI Source Code
+
+Save as `index.html`.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Dropdown Challenge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f4f6fa;
+        }
+
+        .container {
+            width: 420px;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #222;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        select:disabled {
+            background: #eee;
+            cursor: not-allowed;
+            color: #999;
+        }
+
+        .status {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f4f6fa;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #444;
+        }
+
+        .success {
+            color: #16803c;
+            font-weight: bold;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Product Configuration</h2>
+
+    <div class="form-group">
+        <label for="category">1. Select Category</label>
+        <select id="category">
+            <option value="">Choose a category</option>
+            <option value="electronics">Electronics</option>
+            <option value="clothing">Clothing</option>
+            <option value="appliances">Home Appliances</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="product">2. Select Product</label>
+        <select id="product" disabled>
+            <option value="">Select category first</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="variant">3. Select Variant</label>
+        <select id="variant" disabled>
+            <option value="">Select product first</option>
+        </select>
+    </div>
+
+    <div class="status">
+        <p>Status: <span id="status">Incomplete</span></p>
+        <p id="selection">No selection yet</p>
+    </div>
+
+    <button id="reset">Reset Configuration</button>
+
+</div>
+
+<script>
+    const category = document.getElementById("category");
+    const product = document.getElementById("product");
+    const variant = document.getElementById("variant");
+
+    const status = document.getElementById("status");
+    const selection = document.getElementById("selection");
+    const reset = document.getElementById("reset");
+
+    const products = {
+        electronics: ["Laptop", "Mobile Phone", "Tablet"],
+        clothing: ["T-Shirt", "Jeans", "Jacket"],
+        appliances: ["Refrigerator", "Washing Machine", "Microwave"]
+    };
+
+    const variants = {
+        "Laptop": ["MacBook Pro", "Dell XPS", "HP Pavilion"],
+        "Mobile Phone": ["iPhone 17", "Samsung S25", "Google Pixel"],
+        "Tablet": ["iPad Air", "Galaxy Tab"],
+
+        "T-Shirt": ["Small", "Medium", "Large"],
+        "Jeans": ["Slim Fit", "Regular Fit"],
+        "Jacket": ["Winter", "Summer"],
+
+        "Refrigerator": ["Single Door", "Double Door"],
+        "Washing Machine": ["Front Load", "Top Load"],
+        "Microwave": ["Solo", "Convection"]
+    };
+
+    function populateDropdown(dropdown, options, placeholder) {
+        dropdown.innerHTML = "";
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = placeholder;
+
+        dropdown.appendChild(defaultOption);
+
+        options.forEach(option => {
+            const element = document.createElement("option");
+            element.value = option;
+            element.textContent = option;
+
+            dropdown.appendChild(element);
+        });
+    }
+
+    category.addEventListener("change", () => {
+        const selectedCategory = category.value;
+
+        product.disabled = !selectedCategory;
+        variant.disabled = true;
+
+        populateDropdown(
+            product,
+            products[selectedCategory] || [],
+            selectedCategory ? "Choose a product" : "Select category first"
+        );
+
+        populateDropdown(variant, [], "Select product first");
+
+        updateStatus();
+    });
+
+    product.addEventListener("change", () => {
+        const selectedProduct = product.value;
+
+        variant.disabled = !selectedProduct;
+
+        populateDropdown(
+            variant,
+            variants[selectedProduct] || [],
+            selectedProduct ? "Choose a variant" : "Select product first"
+        );
+
+        updateStatus();
+    });
+
+    variant.addEventListener("change", updateStatus);
+
+    function updateStatus() {
+        const complete = category.value && product.value && variant.value;
+
+        status.textContent = complete ? "Completed" : "Incomplete";
+        status.className = complete ? "success" : "";
+
+        selection.textContent = complete
+            ? `${category.options[category.selectedIndex].text} → ${product.value} → ${variant.value}`
+            : "No complete selection yet";
+    }
+
+    reset.addEventListener("click", () => {
+        category.value = "";
+
+        product.disabled = true;
+        variant.disabled = true;
+
+        populateDropdown(product, [], "Select category first");
+        populateDropdown(variant, [], "Select product first");
+
+        updateStatus();
+    });
+
+</script>
+
+</body>
+</html>
+```
+
