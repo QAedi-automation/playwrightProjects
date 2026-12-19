@@ -1,5 +1,6 @@
 import {test, expect} from "@playwright/test";
 import { FormPage } from "../pages/form_pages";
+import { setTimeout } from "timers/promises";
 
 
 
@@ -33,6 +34,29 @@ test.describe("Verify people's card" , {
         await expect(driver.returnMichealElement()).toBeVisible()
 }) 
 
+})
+
+
+test.describe("Type in inputs", {tag: "@type"}, ()=>{
+
+    test("Should type in the john's input", async ()=>{
+        await driver.typeJohnInput("This is a test for john")
+    })
+
+    test("Should type in the Sarah's  input", async ()=>{
+        await driver.typeSarahInput("This is a test for sarah")
+    })
+
+    test("Should type in Michel's input", async ()=>{
+        await driver.typeMichealInput()
+    })
+
+    test.afterEach(async () => {
+    await new Promise<void>((resolve) => {
+        globalThis.setTimeout(() => resolve(), 2000);
+    });
+});
+        
 })
 
 
