@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Suggestion Challenge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            display: flex;
+            justify-content: center;
+            padding-top: 120px;
+        }
+
+        .container {
+            width: 400px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #3878f5;
+        }
+
+        .suggestions {
+            position: absolute;
+            width: 100%;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 5px;
+            padding: 0;
+            list-style: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            max-height: 220px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .suggestions li {
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        .suggestions li:hover,
+        .suggestions li.active {
+            background: #eaf0ff;
+        }
+
+        .no-result {
+            padding: 12px;
+            color: #999;
+        }
+
+        .selected {
+            margin-top: 25px;
+            text-align: center;
+            color: #3878f5;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Auto Suggestion</h2>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search for a country..."
+            autocomplete="off"
+        />
+
+        <ul id="suggestions" class="suggestions"></ul>
+    </div>
+
+    <div id="selectedResult" class="selected"></div>
+</div>
+
+<script>
+    const countries = [
+        "United States",
+        "United Kingdom",
+        "United Arab Emirates",
+        "Germany",
+        "France",
+        "Finland",
+        "Italy",
+        "India",
+        "Indonesia",
+        "Iran",
+        "Japan",
+        "Jordan",
+        "Canada",
+        "Australia",
+        "Austria",
+        "Brazil",
+        "Belgium",
+        "China",
+        "Denmark",
+        "Egypt"
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const suggestions = document.getElementById("suggestions");
+    const selectedResult = document.getElementById("selectedResult");
+
+    let activeIndex = -1;
+
+    searchInput.addEventListener("input", () => {
+        const query = searchInput.value.toLowerCase().trim();
+
+        suggestions.innerHTML = "";
+        activeIndex = -1;
+        selectedResult.textContent = "";
+
+        if (!query) {
+            suggestions.style.display = "none";
+            return;
+        }
+
+        const filteredCountries = countries.filter(country =>
+            country.toLowerCase().includes(query)
+        );
+
+        if (filteredCountries.length === 0) {
+            suggestions.innerHTML =
+                '<li class="no-result">No suggestions found</li>';
+        } else {
+            filteredCountries.forEach(country => {
+                const li = document.createElement("li");
+                li.textContent = country;
+
+                li.addEventListener("click", () => {
+                    selectCountry(country);
+                });
+
+                suggestions.appendChild(li);
+            });
+        }
+
+        suggestions.style.display = "block";
+    });
+
+    function selectCountry(country) {
+        searchInput.value = country;
+        selectedResult.textContent = "Selected: " + country;
+        suggestions.style.display = "none";
+        activeIndex = -1;
+    }
+
+    searchInput.addEventListener("keydown", (event) => {
+        const items = suggestions.querySelectorAll(
+            "li:not(.no-result)"
+        );
+
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            if (items.length === 0) return;
+
+            activeIndex = (activeIndex + 1) % items.length;
+            updateActive(items);
+        }
+
+        if (event.key === "ArrowUp") {
+            event.preventDefault();
+            if (items.length === 0) return;
+
+            activeIndex =
+                (activeIndex - 1 + items.length) % items.length;
+
+            updateActive(items);
+        }
+
+        if (event.key === "Enter" && activeIndex >= 0) {
+            selectCountry(items[activeIndex].textContent);
+        }
+
+        if (event.key === "Escape") {
+            suggestions.style.display = "none";
+            activeIndex = -1;
+        }
+    });
+
+    function updateActive(items) {
+        items.forEach((item, index) => {
+            item.classList.toggle("active", index === activeIndex);
+        });
+
+        items[activeIndex].scrollIntoView({
+            block: "nearest"
+        });
+    }
+
+    document.addEventListener("click", (event) => {
+        if (!event.target.closest(".search-box")) {
+            suggestions.style.display = "none";
+            activeIndex = -1;
+        }
+    });
+</script>
+
+</body>
+</html>
