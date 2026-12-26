@@ -13,17 +13,17 @@ export class HomePage {
         await input.fill(value)
     }
 
-    private async resultSuggestionElement(){
+    private  resultSuggestionElement(){
        let element = this.page.locator(PageSelectors.SUGGESTION)
        return element
     }
 
     async resultSuggestionText(){
-        return (await this.resultSuggestionElement()).textContent()
+        return await this.resultSuggestionElement().textContent()
     }
 
     async clickResult(){
-        (await this.resultSuggestionElement()).click()
+        await this.resultSuggestionElement().click()
     }
 
      selectedWord(){
