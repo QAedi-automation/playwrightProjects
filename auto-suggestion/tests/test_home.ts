@@ -12,7 +12,14 @@ test.beforeEach("Go to page", async ({page})=>{
 })
 
 
-test("Should display the searched word in the suggestion list", async ()=>{
+test("Should display the searched word in the suggestion list", async ({page})=>{
     await driver.typeWord(DATA.word)
     expect(await driver.resultSuggestionText()).toBe(DATA.word)
+    
+})
+
+test("Should display the selected word", async()=>{
+    await driver.typeWord(DATA.word)
+    await driver.clickResult()
+    expect (await driver.resultSuggestionText()).toBe(DATA.word)
 })
